@@ -46,7 +46,7 @@ RSA and Ed25519 keys work, with or without a passphrase. Hardware keys (`sk-ssh-
 ## Change who has access
 
 - To add someone, `pull`, add their public key to `secrets/recipients` and `push`.
-- To remove someone, `pull`, remove their key, replace the secrets in `.env` with new ones and `push`. They can still decrypt older commits, so turn off the old secrets too.
+- To remove someone, `pull`, remove their key, put new secrets in `.env` and `push`. Then delete the old secrets at their source, since that person still has them.
 
 ## Format
 
