@@ -1,84 +1,33 @@
 # env-share
 
-Self-hosted encrypted `.env` sharing with GitHub auth. End-to-end encrypted — the server cannot decrypt secrets.
+CLI that shares a `.env` file through git, encrypted to SSH keys in the [age](https://github.com/FiloSottile/age) format. Published as `@infomiho/env-share`.
 
-## Project Structure
+## Structure
 
-```
-env-share/
-├── server/                  # Node.js server (Hono)
-│   ├── src/
-│   │   ├── index.ts         # Entry point
-│   │   ├── db.ts            # PostgreSQL schema + queries
-│   │   ├── middleware.ts     # Auth, membership checks
-│   │   ├── schemas.ts       # Valibot request validation
-│   │   └── routes/
-│   │       ├── auth.ts      # GitHub device flow + public key upload
-│   │       ├── projects.ts  # CRUD + membership + wrapped keys
-│   │       └── files.ts     # Encrypted blob storage
-│   ├── Dockerfile
-│   ├── tsconfig.json
-│   └── tsdown.config.ts
-├── cli/                     # TypeScript CLI
-│   └── src/
-│       ├── cli.ts           # Entry point
-│       ├── lib.ts           # Config, API client
-│       ├── crypto.ts        # X25519, ECIES, AES-256-GCM
-│       └── commands/
-│           ├── auth.ts      # login/logout/whoami
-│           ├── init.ts      # Create project
-│           ├── push.ts      # Encrypt + upload
-│           ├── pull.ts      # Download + decrypt
-│           └── members.ts   # Add/remove/list
-└── docker-compose.yml
-```
+- `src/cli.ts`: file paths, finding private keys, the passphrase prompt and messages.
+- `src/shared-file/`: `pull` and `push`. Backups and the check for outdated copies.
+- `src/ssh-encryption/`: `encrypt` and `decrypt`. Adds SSH key support to the `age-encryption` library.
 
-## Server
+Import a folder only through its `index.ts`. Each part uses only the ones below it.
 
-Node.js with Hono and PostgreSQL (via postgres.js). Uses tsdown for builds.
+## Development
 
-Run with Docker Compose:
 ```bash
-cp .env.example .env  # fill in values
-docker compose up
-```
-
-Environment variables: `DATABASE_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
-
-## CLI
-
-TypeScript with Commander.js. Published as `@infomiho/env-share`.
-
-Build:
-```bash
-cd cli
+mise install
 npm install
-npm run build
+npm test
+npm run typecheck
+npm run check
 ```
 
-Link globally for development:
-```bash
-npm link
-```
-
-Commands: `login --server`, `logout`, `whoami`, `init --server`, `push`, `pull`, `members add/remove/list`
-
-Global config at `~/.env-share/config.json` stores auth tokens per server host. Private keys at `~/.env-share/keys/`. Per-project config in `.env-share.json` includes `projectId` and `serverUrl`.
-
-## Encryption
-
-X25519 keypairs per user (private key stays local). Each project has a symmetric key (AES-256-GCM) wrapped per-member using ECIES. The server only stores encrypted blobs and wrapped keys.
-
-## Deployment
-
-Docker Compose with PostgreSQL 18. Requires a GitHub OAuth App with Device Flow enabled.
+`__fixtures__/message.age` was made by the real `age`. Tests also need the `age` command, which `mise` installs.
 
 ## Releasing
 
-Automated via Release Please. Push commits to `main` using conventional format:
+Automated with Release Please. Use conventional commits on `main`:
 
-- `fix: description` → patch bump
-- `feat: description` → minor bump
-- `feat!: description` → major bump
+- `fix: description` for a patch
+- `feat: description` for a minor
+- `feat!: description` for a major
 
-Bot creates a release PR. Merging it triggers npm publish via OIDC trusted publishing.
+The bot opens a release PR. Merging it publishes to npm with trusted publishing.
