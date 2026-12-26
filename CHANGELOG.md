@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/infomiho/env-share/compare/env-share-v0.7.0...env-share-v1.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* share .env through git with SSH keys instead of a server
+
+### Features
+
+* share .env through git with SSH keys instead of a server ([bd83952](https://github.com/infomiho/env-share/commit/bd8395220683707b8b6476f792ee314b6feaec48))
+
 ## [0.7.0](https://github.com/infomiho/env-share/compare/env-share-v0.6.0...env-share-v0.7.0) (2026-02-25)
 
 

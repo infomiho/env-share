@@ -1,6 +1,6 @@
 {
   "name": "@infomiho/env-share",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "Share .env files through git, encrypted to your team's SSH keys",
   "repository": {
     "type": "git",
